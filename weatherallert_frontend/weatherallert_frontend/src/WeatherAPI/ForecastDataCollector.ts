@@ -33,7 +33,8 @@ export async function ForecastDataCollector(cityName: string): Promise<ForecastD
     const res = await fetch("http://localhost:8080/forecast/cityname", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cityName })
+        body: JSON.stringify({ cityName }),
+        credentials: "include"
     });
 
     if (!res.ok) {

@@ -23,7 +23,7 @@ export async function MeteoAllertDataCollector(): Promise<MeteoAllertDataProps[]
     if(isCacheFresh(MeteoTimeCache)){
         return MeteoCacheTable;
     }
-    const res = await fetch(`http://localhost:8080/api/warning/meteo/grouped`);
+    const res = await fetch(`http://localhost:8080/api/warning/meteo/grouped`,{credentials: "include"});
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const raw = await res.json();
         const data: MeteoAllertDataProps[] = Object.values(raw as Record<string, any[]>)
@@ -69,7 +69,7 @@ export async function HydroAllertDataCollector(): Promise<HydroAllertDataProps[]
     if(isCacheFresh(HydroTimeCache)){
         return HydroCacheTable;
     }
-    const res = await fetch(`http://localhost:8080/api/warning/hydro/grouped`);
+    const res = await fetch(`http://localhost:8080/api/warning/hydro/grouped`,{credentials: "include"});
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const raw = await res.json();
         const dataHydro: HydroAllertDataProps[] = Object.values(raw as Record<string, any[]>)

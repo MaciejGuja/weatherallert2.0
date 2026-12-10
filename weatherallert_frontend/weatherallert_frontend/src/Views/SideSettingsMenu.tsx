@@ -3,8 +3,7 @@ import type { RefObject  } from "react";
 import {TOP_MENU_HEIGHT, SIDE_MENU_WIDTH} from '../map/constans'
 import Draggable from 'react-draggable';
 import './SideSettingsMenu.css'
-import { LoginAuthentication } from "../LoginAuthentication";
-import {changePassword} from '../PasswordChanger'
+import {ChangePasswordAuthentication} from '../WeatherAPI/ChangePasswordAuthentication'
 type SideSettingsProps={
     isOpen: boolean;
     onClose: () => void;
@@ -195,13 +194,12 @@ export function MyConto({onClose,loginInUse}:{onClose: ()=>void,loginInUse: stri
     const handleChangePassword = async ()=>{
         if(regexPassword.test(actualPassword)&&regexPassword.test(newPassword)&&regexPassword.test(newPassword2)){
             if(newPassword===newPassword2){
-                const result = await LoginAuthentication(loginInUse,actualPassword,true);
-                if(!(result.info_k==="Zalogowano")){
-                    setResponseMessage(result.info_k);
+                const result = await ChangePasswordAuthentication(actualPassword,newPassword);
+                if(!(result.info==="Zmieniono Hasło")){
+                    setResponseMessage(result.info);
                     setIsChanged(false);
                 }else{
-                    const changeResult = await changePassword(loginInUse,newPassword);
-                    setResponseMessage((await changeResult).info_k);
+                    setResponseMessage(result.info);
                     setIsChanged(true);
                 }
         }else{

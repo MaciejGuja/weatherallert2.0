@@ -1,0 +1,65 @@
+flowchart TD
+  subgraph Root["Rdzeń aplikacji"]
+    App["App.tsx<br/>(stan: isLogin, loginInUse, view, languageCode, meteoAlertsForMap)"]
+    LangCtrl["LanguageController.ts<br/>(pl.json / en.json / de.json)"]
+    AlertCollector["AllertDataCollector.ts<br/>(MeteoAllertDataCollector)"]
+  end
+
+  App -- "zmiana languageCode" --> LangCtrl
+  LangCtrl -- "Map&lt;string, string&gt;" --> App
+
+  App -- "start + co 5 min" --> AlertCollector
+  AlertCollector -- "meteoAlertsForMap" --> App
+
+  App -- "!isLogin" --> Login["LoginView.tsx"]
+  Login -- "LoginAuthentication" --> AuthLogin["LoginAuthentication.ts"]
+  Login -- "otwarcie modala" --> Register["RegisterView.tsx"]
+  Register -- "RegisterAuthentication" --> AuthReg["RegisterAuthentication.ts"]
+  Login -- "sukces (onLoginChange / onLoginSet)" --> App
+
+  App -- "isLogin === true" --> TopMenu["TopMenu.tsx<br/>(nawigacja, język, wylogowanie)"]
+  TopMenu -- "onViewChanged / onLanguageChange / onLogout" --> App
+
+  subgraph ViewConditions["Widok: conditions"]
+    MapView["MapView.tsx<br/>(dataType: synop | meteo | hydro)"]
+    MapHooks["map/hooks.ts &amp; utils.ts<br/>(stacje, GeoJSON, alertLevels, modal)"]
+    MapConst["map/constans.ts<br/>(WOJ_TERYT, POWIAT_MAPS, style, wymiary)"]
+    MainMap["MainMap (components.tsx)<br/>(mapa Polski, VoivodeshipsLayer, AlertLayer)"]
+    Stations["Synop / Meteo / Hydro<br/>(markery i prezentacje)"]
+    DataMenu["DataTypeMenu &amp; CityScan<br/>(wybór typu danych, wyszukiwarka)"]
+    ProvModal["ProvinceModal &amp; ModalMap<br/>(powiaty -> PowiatsLayer -> gminy)"]
+  end
+
+  App -- "view === 'conditions'" --> MapView
+  App -- "meteoCollector" --> MapView
+  MapView --> MapHooks
+  MapView --> MapConst
+  MapView --> MainMap
+  MapView --> DataMenu
+  MapView --> ProvModal
+  MainMap --> Stations
+  ProvModal --> Stations
+
+  subgraph ViewForecast["Widok: forecast"]
+    ForecastView["WeatherForecast.tsx<br/>(prognoza 14 dni, wyszukiwarka miasta)"]
+    ForecastApi["ForecastDataCollector.ts"]
+    ForecastMap["ForecastMap + ForecastMarker<br/>(react-leaflet + polska_mapa_szara.png)"]
+    ForecastInput["ForecastMarkerInput<br/>(szczegóły wybranego dnia)"]
+  end
+
+  App -- "view === 'forecast'" --> ForecastView
+  ForecastView --> ForecastMap
+  ForecastView --> ForecastInput
+  ForecastMap --> ForecastApi
+  ForecastInput --> ForecastApi
+
+  subgraph ViewAlerts["Widok: allerts"]
+    AlertsView["WeatherAllertView.tsx<br/>(ostrzeżenia hydro i meteo)"]
+    HydroApi["HydroAllertDataCollector"]
+    AlertModals["AllertMeteo &amp; AllertHydro<br/>(szczegóły alertu w modalu)"]
+  end
+
+  App -- "view === 'allerts'" --> AlertsView
+  AlertsView --> AlertCollector
+  AlertsView --> HydroApi
+  AlertsView --> AlertModals

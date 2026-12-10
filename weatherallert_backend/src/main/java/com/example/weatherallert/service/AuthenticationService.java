@@ -1,64 +1,62 @@
 package com.example.weatherallert.service;
-import com.example.weatherallert.dto.HashDataDto;
-import com.example.weatherallert.dto.UnHashDataDto;
-import com.example.weatherallert.repository.UserDataRepository;
 import com.example.weatherallert.entity.UserDataClass;
+import com.example.weatherallert.repository.UserDataRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 @Service
 public class AuthenticationService{
     private final UserDataRepository repository;
-    public AuthenticationService(UserDataRepository repository){
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final SecurityContextRepository securityContextRepository;
+    public AuthenticationService(UserDataRepository repository, PasswordEncoder passwordEncoder,
+                                 AuthenticationManager authenticationManager,
+                                 SecurityContextRepository securityContextRepository) {
         this.repository=repository;
+        this.passwordEncoder=passwordEncoder;
+        this.authenticationManager=authenticationManager;
+        this.securityContextRepository=securityContextRepository;
     }
-    private boolean LoginAuthenticatian(String login){
-        HashDataDto x=new HashDataDto(login,"");
-        String hashLogin=x.hashLogin();
-        return repository.existsById(hashLogin);
-    }
-    private boolean PasswordAuthentication(String login,String password){
-        HashDataDto x=new HashDataDto(login,password);
-        String hashLogin=x.hashLogin();
-        String hashPassword=x.hashPassword();
-        return repository.findById(hashLogin)
-                .map(user->user.getPassword().equals(hashPassword))
-                .orElse(false);
-    }
-    private boolean LoginExist(String hashLogin){
-        boolean auth=repository.findAll().stream().anyMatch(lg->lg.getLogin().equals(hashLogin));
-        return auth;
-    }
-    public boolean Registration(String login,String password){
-        String hashLogin;
-        String hashPassword;
-        HashDataDto x=new HashDataDto(login,password);
-        hashLogin=x.hashLogin();
-        hashPassword=x.hashPassword();
-        if(!LoginExist(hashLogin)){
-            UserDataClass saveToRegister=new UserDataClass(hashLogin,hashPassword);
-            repository.save(saveToRegister); 
-            return true;
-        }else{
+    public boolean registration(String login,String password){
+        if(login==null||password==null||login.isBlank()||password.isBlank()){
             return false;
         }
-    }
-    public boolean Login(String login,String password){
-        if(LoginAuthenticatian(login)&&PasswordAuthentication(login,password)){
-            return true;
-    }else{
-        return false;
-    }
-    }
-    public boolean changePassword(String login, String newPassword) {
-        HashDataDto x = new HashDataDto(login, newPassword);
-        String hashLogin = x.hashLogin();
-        String hashPassword = x.hashPassword();
-        if (!repository.existsById(hashLogin)) {
-            return false; 
+        if(repository.existsById(login)){
+            return false;
         }
-        int updatedRows = repository.updatePasswordByLogin(hashLogin, hashPassword);
-        return updatedRows > 0;
+        String hasPassword=passwordEncoder.encode(password);
+        repository.save(new UserDataClass(login,hasPassword));
+        return true;
+    }
+    public UserDetails login(String login,String password,HttpServletRequest httpRequest,HttpServletResponse httpResponse){
+        Authentication auth = authenticationManager.authenticate(
+            new UsernamePasswordAuthenticationToken(login, password));
+        SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+        securityContext.setAuthentication(auth);
+        SecurityContextHolder.setContext(securityContext);
+        securityContextRepository.saveContext(securityContext, httpRequest, httpResponse);
+        return (UserDetails) auth.getPrincipal();
+    }
+    public boolean changePassword(String login, String currentPassword, String newPassword) {
+        if(login == null || currentPassword == null || newPassword == null ||
+           login.isBlank() || currentPassword.isBlank() || newPassword.isBlank()) {
+            return false;
+        }
+        return repository.findById(login).map(user -> {
+            if (passwordEncoder.matches(currentPassword, user.getPassword())) {
+                String hashedPass=passwordEncoder.encode(newPassword);
+                return repository.updatePasswordByLogin(login, hashedPass) > 0;
+            }
+            return false;
+        }).orElse(false);
 }
 }

@@ -64,7 +64,7 @@ export function useStations(dataType: DataType) {
         return;
     }
     setLoading(true);
-    fetch(`http://localhost:8080/api/${dataType}/grouped`)
+    fetch(`http://localhost:8080/api/${dataType}/grouped`,{credentials: "include"})
         .then(res => {
             if (!res.ok) {
                 throw new Error(`HTTP error! status: ${res.status}`);

@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {LoginAuthentication} from '../LoginAuthentication'
+import {LoginAuthentication} from '../WeatherAPI/LoginAuthentication'
 import {RegisterView} from './RegisterView'
 type LoginProps = {
     isLoginProps: boolean;
@@ -12,13 +12,16 @@ export function LoginView({isLoginProps,onLoginChange,translateKey,onLoginSet}:L
     const [isLogin, setIsLogin] = useState<boolean>(false);
     const [responseMessage,setResponseMessage]=useState('');
     const [isRegisterOpen, setIsRegisterOpen]=useState(false);
+    const [isNowSubmitting, setIsNowSubmitting] = useState(false);
     const [login,setLogin]=useState('');
     const [password,setPassword]=useState('');
     const [regexError,setRegexError]=useState({login: '',password: ''});
     const handleLoginButton = async ()=>{
-        const result = await LoginAuthentication(login,password,false);
-        if(!(result.info_k==="Zalogowano")){
-            setResponseMessage(result.info_k);
+        setIsNowSubmitting(true);
+        try{
+        const result = await LoginAuthentication(login,password);
+        if(!(result.info==="Zalogowano")){
+            setResponseMessage(result.info);
             setIsLogin(false);
             onLoginChange(false);
         }else{
@@ -27,6 +30,13 @@ export function LoginView({isLoginProps,onLoginChange,translateKey,onLoginSet}:L
             onLoginChange(true);
             onLoginSet?.(login);
         }
+    } catch {
+        setResponseMessage("Wystąpił błąd podczas logowania");
+        setIsLogin(false);
+        onLoginChange(false);
+    } finally {
+        setIsNowSubmitting(false);
+    }
     };
     useEffect(()=>{
         const regexLogin=/^[a-zA-Z0-9@._%+\- ]{3,15}$/;
@@ -228,7 +238,9 @@ export function LoginView({isLoginProps,onLoginChange,translateKey,onLoginSet}:L
                 </div>
 
                 <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
-                    <button style={{
+                    <button
+                        disabled={isNowSubmitting}
+                        style={{
                         marginTop: '15px',
                         padding: '12px 40px',
                         backgroundColor: '#2e7d32',
@@ -246,7 +258,7 @@ export function LoginView({isLoginProps,onLoginChange,translateKey,onLoginSet}:L
                     onMouseLeave={(e) => (e.target as HTMLButtonElement).style.backgroundColor = '#2e7d32'}
                     onClick={handleLoginButton}
                     >
-                        Zaloguj się
+                        {isNowSubmitting ? 'Logowanie...' : 'Zaloguj się'}
                     </button>
                 </div>
                 <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '5px' }}>
