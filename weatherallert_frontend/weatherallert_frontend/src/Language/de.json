@@ -2,7 +2,7 @@
     "tob-bar-current-conditions": "AKTUELLE BEDINGUNGEN",
     "tob-bar-weather-conditions": "WETTERVORHERSAGE",
     "tob-bar-weather-dangers": "WETTERWARNUNG",
-    "side-menu-my-account": "MEIN KONTO",
+    "side-menu-my-account": "PASSWORT ÄNDERN",
     "side-menu-contact": "KONTAKT",
     "side-menu-logout": "ABMELDEN",
     "side-menu-mobile": "MOBILE APP HERUNTERLADEN",
@@ -53,6 +53,8 @@
     "map-marker-hydro-ice-phenomenon": "Eiserscheinung:",
     "map-marker-hydro-overgrowth-phenomenon": "Verwachsung:",
     "map-marker-hydro-measurement-date": "Messdatum:",
+    "search-station-placeholder": "Stations suchen",
+    "search-empty": "Keine Ergebnisse gefunden",
 
     "forecast-input-text": "Stadt suchen...",
     "forecast-input-search": "Suchen",
@@ -99,5 +101,15 @@
     "warning-info-content": "Inhalt:",
     "warning-info-comment": "Kommentar:",
     "warning-info-provinces": "Woiwodschaften:",
-    "warning-info-counties": "Landkreise:"
+    "warning-info-counties": "Landkreise:",
+    "side-menu-change-password": "Passwort ändern",
+    "side-menu-new-password": "Neues Passwort eingeben:",
+    "side-menu-repeat-new-password": "Neues Passwort bestätigen:",
+    "side-menu-acutual-password": "Aktuelles Passwort eingeben:",
+    "side-menu-contact-about": "Über die App",
+    "side-menu-contact-phone": "Telefonnummer",
+    "side-menu-contact-album": "Albumnummer",
+    "side-menu-contact-mail": "E-Mail",
+    "side-menu-contact-app-info": "WeatherAllert ist eine Wetteranwendung, die eine detaillierte Beobachtung von meteorologischen und hydrologischen Gefahren in Polen ermöglicht. Alle Daten stammen von externen vertrauenswürdigen öffentlichen Quellen. Das System wird im Rahmen eines Ingenieursprojekts an der Silesian University of Technology entwickelt."
+
 }

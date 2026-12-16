@@ -2,7 +2,7 @@
     "tob-bar-current-conditions": "AKTUALNE WARUNKI",
     "tob-bar-weather-conditions": "PROGNOZA POGODY",
     "tob-bar-weather-dangers":"ZAGROŻENIA POGODOWE",
-    "side-menu-my-account":"MOJE KONTO",
+    "side-menu-my-account":"ZMIEŃ HASŁO",
     "side-menu-contact":"KONTAKT",
     "side-menu-logout":"WYLOGUJ SIĘ",
     "side-menu-mobile":"POBIERZ APLIKACJE MOBILNĄ",
@@ -26,7 +26,8 @@
     "map-marker-synop-wind": "Wiatr:",
     "map-marker-synop-wind-direction": "Kierunek wiatru:",
     "map-marker-synop-precipitation": "Opad całkowity:",
-
+    "search-station-placeholder": "Szukaj stacji",
+    "search-empty": "Brak wyników",
     "map-marker-meteo-station-code": "Kod stacji:",
     "map-marker-meteo-province": "Województwo:",
     "map-marker-meteo-county": "Powiat:",
@@ -100,5 +101,17 @@
     "warning-info-content": "Treść:",
     "warning-info-comment": "Komentarz:",
     "warning-info-provinces": "Województwa:",
-    "warning-info-counties": "Powiaty:"
+    "warning-info-counties": "Powiaty:",
+
+    "side-menu-change-password": "Zmień Hasło",
+    "side-menu-new-password": "Wpisz Nowe Hasło:",
+    "side-menu-repeat-new-password": "Powtórz Nowe Hasło:",
+    "side-menu-acutual-password": "Wpisz Aktualne Hasło:",
+
+    "side-menu-contact-about": "O aplikacji",
+    "side-menu-contact-phone": "Numer telefonu",
+    "side-menu-contact-album": "Numer albumu",
+    "side-menu-contact-mail": "E-mail",
+    "side-menu-contact-app-info": "WeatherAllert to aplikacja pogodowa umożliwiająca szczegółową obserwacje zagrożeń metereologiczno, hydrologicznych w Polsce. Wszystkie dane pochodza z zewnętrznych zaufanych publicznych źródeł. System realizowany jest w ramach projektu inżynierskiego na Politechnice Śląskiej"
+
 }

@@ -2,7 +2,7 @@
     "tob-bar-current-conditions": "CURRENT CONDITIONS",
     "tob-bar-weather-conditions": "WEATHER FORECAST",
     "tob-bar-weather-dangers": "WEATHER ALLERTS",
-    "side-menu-my-account": "MY ACCOUNT",
+    "side-menu-my-account": "CHANGE PASSWORD",
     "side-menu-contact": "CONTACT",
     "side-menu-logout": "LOGOUT",
     "side-menu-mobile": "DOWNLOAD MOBILE APP",
@@ -26,6 +26,8 @@
     "map-marker-synop-wind": "Wind:",
     "map-marker-synop-wind-direction": "Wind direction:",
     "map-marker-synop-precipitation": "Total precipitation:",
+    "search-station-placeholder": "Search stations",
+    "search-empty": "No results found",
 
     "map-marker-meteo-station-code": "Station code:",
     "map-marker-meteo-province": "Province:",
@@ -99,5 +101,16 @@
     "warning-info-content": "Content:",
     "warning-info-comment": "Comment:",
     "warning-info-provinces": "Provinces:",
-    "warning-info-counties": "Counties:"
+    "warning-info-counties": "Counties:",
+    "side-menu-change-password": "Change Password",
+    "side-menu-new-password": "Enter New Password:",
+    "side-menu-repeat-new-password": "Repeat New Password:",
+    "side-menu-acutual-password": "Enter Current Password:",
+
+    "side-menu-contact-about": "About the app",
+    "side-menu-contact-phone": "Phone Number",
+    "side-menu-contact-album": "Album Number",
+    "side-menu-contact-mail": "E-mail",
+    "side-menu-contact-app-info": "WeatherAllert is a weather application that provides detailed observation of meteorological and hydrological hazards in Poland. All data comes from external trusted public sources. The system is developed within the framework of an engineering project at Silesian University of Technology."
+
 }

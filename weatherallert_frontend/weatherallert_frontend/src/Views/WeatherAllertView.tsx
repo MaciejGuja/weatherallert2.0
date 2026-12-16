@@ -201,7 +201,7 @@ useEffect(() => {
                                     </div>
                                     <div style={{ 
                                         flex: 1, 
-                                        fontSize: '32px', 
+                                        fontSize: '16px', 
                                         fontWeight: 'bold', 
                                         textAlign: 'center',
                                         padding: '0 40px',
