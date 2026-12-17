@@ -95,6 +95,16 @@
     "theme-black": "DARK",
     "theme-olive": "OLIVE",
 
+    "forecast-error": "City not recognized",
+
+    "login-view-register-button": "Register",
+    "login-view-login-button": "Login",
+    "login-view-login-wait-button": "Logging in...",
+    "login-view-login-label": "Login:",
+    "login-view-password-label": "Password:",
+    "register-login-label": "Enter Login:",
+    "register-password-label": "Enter Password:",
+
     "warnings-meteorological": "METEOROLOGICAL WARNINGS:",
     "warnings-hydrological": "HYDROLOGICAL WARNINGS:",
     "warning-info-level": "Warning level:",

@@ -190,7 +190,7 @@ export function RegisterView({isOpen,translateKey,onClose}:RegisterProps) {
                             textShadow: '1px 1px 3px rgba(0,0,0,0.8)',
                             textAlign: 'left'
                         }}>
-                            Wpisz Login:
+                            {translateKey.get("register-login-label") || "Wpisz Login:"}
                         </label>
                         <div style={{ position: 'relative', width: '100%' }}>
                             <input 
@@ -255,7 +255,7 @@ export function RegisterView({isOpen,translateKey,onClose}:RegisterProps) {
                             textShadow: '1px 1px 3px rgba(0,0,0,0.8)',
                             textAlign: 'left' 
                         }}>
-                            Wpisz Hasło:
+                            {translateKey.get("register-password-label") || "Wpisz Hasło:"}
                         </label>
                         <div style={{ position: 'relative', width: '100%' }}>
                             <input 
@@ -313,7 +313,7 @@ export function RegisterView({isOpen,translateKey,onClose}:RegisterProps) {
                         onMouseLeave={(e) => (e.target as HTMLButtonElement).style.backgroundColor = '#a57db1'}
                         onClick={handleRegisterButton}
                         >
-                            Zarejestruj się
+                            {translateKey.get("login-view-register-button") || "Zarejestruj się"}
                         </button>
                     </div>
                 </div>

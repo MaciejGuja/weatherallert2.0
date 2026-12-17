@@ -102,12 +102,12 @@ export function RegisterView({ isOpen, translateKey, onClose }: RegisterProps) {
   return (
     <View style={styles.backdrop}>
       <View
-            style={styles.card}
-            onLayout={(e) => {
-                const { width, height } = e.nativeEvent.layout;
-                setCardSize({ width, height });
-            }}
-            >
+        style={styles.card}
+        onLayout={(e) => {
+          const { width, height } = e.nativeEvent.layout;
+          setCardSize({ width, height });
+        }}
+      >
         <LoginBackgroundVideo />
         <View style={styles.dimOverlay} pointerEvents="none" />
 
@@ -142,7 +142,9 @@ export function RegisterView({ isOpen, translateKey, onClose }: RegisterProps) {
             ) : null}
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Wpisz Login:</Text>
+              <Text style={styles.label}>
+                {translateKey.get('register-login-label')}
+              </Text>
               <TextInput
                 value={login}
                 autoCapitalize="none"
@@ -160,7 +162,9 @@ export function RegisterView({ isOpen, translateKey, onClose }: RegisterProps) {
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Wpisz Hasło:</Text>
+              <Text style={styles.label}>
+                {translateKey.get('register-password-label')}
+              </Text>
               <TextInput
                 value={password}
                 secureTextEntry
@@ -186,7 +190,9 @@ export function RegisterView({ isOpen, translateKey, onClose }: RegisterProps) {
                   pressed && styles.submitButtonPressed,
                 ]}
               >
-                <Text style={styles.submitButtonText}>Zarejestruj się</Text>
+                <Text style={styles.submitButtonText}>
+                  {translateKey.get('login-view-register-button')}
+                </Text>
               </Pressable>
             </View>
           </View>
@@ -310,11 +316,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   videoWrapper: {
-  ...StyleSheet.absoluteFill, 
-  overflow: 'hidden',
-},
-video: {
-  width: '100%',
-  height: '100%',
-},
+    ...StyleSheet.absoluteFill,
+    overflow: 'hidden',
+  },
+  video: {
+    width: '100%',
+    height: '100%',
+  },
 });

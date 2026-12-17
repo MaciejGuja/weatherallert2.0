@@ -12,7 +12,7 @@ export type LanguageCode = "pl" | "en" | "de";
 export type ThemeCode = "wh" | "bl" | "ol";
 export default function App() {
     const [loginInUse,setLoginInUse]=useState('');
-    const [view, setView] = useState<ViewType>('none');
+    const [view, setView] = useState<ViewType>('conditions');
     const [isLogin, setIsLogin] = useState<boolean>(false);
     const [translateKey,setTranslateKey]=useState<Map<string,string>>(new Map());
     const [languageCode, setLanguageCode] = useState<LanguageCode>("pl");

@@ -148,14 +148,26 @@ export function WeatherForecastView({ translateKey, themeManager }: WeatherForec
     const textPrimary = themeManager?.get('theme-text-primary') ?? '#222222';
     const textSecondary = themeManager?.get('theme-text-secondary') ?? '#888888';
 
+    const [error, setError] = useState(false);
+
     const handleSearch = () => {
-        if (inputValue.trim()) {
-            setQuery(inputValue.trim());
-        }
-        if (inputValue === '') {
+    const city = inputValue.trim();
+    if (!city) {
+        setQuery('');
+        setError(false);
+        return;
+    }
+    setError(false);
+    loadForecast(city).then((data) => {
+        if (data.length === 0) {
             setQuery('');
+            setError(true);
+        } else {
+            setError(false);
+            setQuery(city);
         }
-    };
+    });
+};
 
     return (
         <View style={[styles.root, { backgroundColor: bgPrimary }]}>
@@ -180,7 +192,7 @@ export function WeatherForecastView({ translateKey, themeManager }: WeatherForec
                 </View>
             </View>
 
-            {!!query && (
+            {!!query && !error && (
                 <ScrollView
                     style={styles.cardsScroll}
                     contentContainerStyle={styles.cardsContent}
@@ -197,6 +209,13 @@ export function WeatherForecastView({ translateKey, themeManager }: WeatherForec
                     ))}
                 </ScrollView>
             )}
+            {error && (
+                <View style={styles.errorWrap}>
+                    <Text style={[styles.inputValue, { color: textPrimary }]}>
+                        {translateKey.get('forecast-error')}
+                    </Text>
+                </View>
+)}
         </View>
     );
 }
@@ -347,7 +366,13 @@ const styles = StyleSheet.create({
         paddingVertical: 14,
         overflow: 'hidden',
     },
-    inputCardHeader: {
+    errorWrap: {
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+        },
+            inputCardHeader: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',

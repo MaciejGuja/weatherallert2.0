@@ -33,11 +33,13 @@
     "theme-black": "CIEMNY",
     "theme-olive": "OLIWKOWY",
 
-    "theme-theme-menu-bg": "#f8f9fa",
-    "theme-theme-menu-pressed": "#646977",
-    "theme-theme-menu-shadow": "rgba(0,0,0,0.1)",
-    "theme-theme-btn-primary": "#a9b1c0",
-    "theme-theme-btn-primary-text": "#f0f0f0",
+    "login-view-register-button": "Zarejestruj się",
+    "login-view-login-button": "Zaloguj się",
+    "login-view-login-wait-button": "Logowanie...",
+    "login-view-login-label": "Login:",
+    "login-view-password-label": "Hasło:",
+    "register-login-label": "Wpisz Login:",
+    "register-password-label": "Wpisz Hasło:",
 
     "map-marker-meteo-station-code": "Kod stacji:",
     "map-marker-meteo-province": "Województwo:",
@@ -103,6 +105,8 @@
 
     "warnings-meteorological": "OSTRZEŻENIA METEOROLOGICZNE:",
     "warnings-hydrological": "OSTRZEŻENIA HYDROLOGICZNE:",
+
+    "forecast-error": "Nie rozpoznano miasta",
 
     "warning-info-level": "Stopień zagrożenia:",
     "warning-info-probability": "Prawdopodobieństwo:",

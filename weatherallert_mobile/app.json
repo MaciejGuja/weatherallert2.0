@@ -2,10 +2,31 @@
   "expo": {
     "name": "WeatherAllert",
     "slug": "weatherallert-mobile",
+    "icon": "./assets/icon.png",
     "plugins": [
       "expo-notifications",
       "expo-video",
-      "expo-font"
-    ]
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.mon4r.weatherallertmobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#f8f9fa"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "a220c872-139d-4cbe-bff4-5136cd104ce0"
+      }
+    }
   }
 }

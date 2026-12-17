@@ -47,14 +47,30 @@ export function WeatherForecastView({ translateKey, themeManager }: WeatherForec
     const forecastBadgeBg = themeManager.get('theme-forecast-day-badge-bg') ?? '#f0f0f0';
     const forecastBadgeText = themeManager.get('theme-forecast-day-badge-text') ?? '#333333';
 
-    const handleSearch = () => {
-        if (inputValue.trim()) {
-            setQuery(inputValue.trim());
-        }
-        if (inputValue === "") {
+    const [error, setError] = useState(false);
+
+const handleSearch = () => {
+    const city = inputValue.trim();
+    if (!city) {
+        setQuery('');
+        setError(false);
+        return;
+    }
+    setError(false);
+    ForecastDataCollector(city)
+        .then((data) => {
+            if (!Array.isArray(data) || data.length === 0) {
+                setQuery('');
+                setError(true);
+            } else {
+                setQuery(city);
+            }
+        })
+        .catch(() => {
             setQuery('');
-        }
-    };
+            setError(true);
+        });
+};
 
     const dayList = Array.from({ length: TOTAL_DAYS }, (_, index) => {
         const today = new Date();
@@ -149,7 +165,7 @@ export function WeatherForecastView({ translateKey, themeManager }: WeatherForec
                     </div>
                 </Draggable>
 
-                {query && (
+                {query &&!error && (
                     <div
                         style={{
                             width: '100%',
@@ -199,6 +215,11 @@ export function WeatherForecastView({ translateKey, themeManager }: WeatherForec
                         </div>
                     </div>
                 )}
+                {error && (
+                    <div style={{ marginTop: 24, color: textPrimary, fontSize: 16, textAlign: 'center' }}>
+                        {translateKey.get('forecast-error')}
+                    </div>
+)}
                 {query && <div
                     style={{
                         width: '85%',

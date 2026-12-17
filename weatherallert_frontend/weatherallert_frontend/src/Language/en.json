@@ -111,6 +111,16 @@
     "theme-black": "DARK",
     "theme-olive": "OLIVE",
 
+    "forecast-error": "City not recognized",
+
+    "login-view-register-button": "Register",
+    "login-view-login-button": "Login",
+    "login-view-login-wait-button": "Logging in...",
+    "login-view-login-label": "Login:",
+    "login-view-password-label": "Password:",
+    "register-login-label": "Enter Login:",
+    "register-password-label": "Enter Password:",
+
     "side-menu-contact-about": "About the app",
     "side-menu-contact-phone": "Phone Number",
     "side-menu-contact-album": "Album Number",

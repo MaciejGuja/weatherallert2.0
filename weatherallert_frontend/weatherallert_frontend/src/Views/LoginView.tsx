@@ -130,7 +130,7 @@ export function LoginView({isLoginProps,onLoginChange,translateKey,onLoginSet}:L
                         textShadow: '1px 1px 3px rgba(0,0,0,0.8)',
                         textAlign: 'left'
                     }}>
-                        Login:
+                        {translateKey.get("login-view-login-label") || "Login:"}
                     </label>
                     <div style={{ position: 'relative', width: '100%' }}>
                         <input 
@@ -197,7 +197,7 @@ export function LoginView({isLoginProps,onLoginChange,translateKey,onLoginSet}:L
                         textShadow: '1px 1px 3px rgba(0,0,0,0.8)',
                         textAlign: 'left' 
                     }}>
-                        Hasło:
+                        {translateKey.get("login-view-password-label") || "Hasło:"}
                     </label>
                     <div style={{ position: 'relative', width: '100%' }}>
                         <input 
@@ -258,7 +258,7 @@ export function LoginView({isLoginProps,onLoginChange,translateKey,onLoginSet}:L
                     onMouseLeave={(e) => (e.target as HTMLButtonElement).style.backgroundColor = '#2e7d32'}
                     onClick={handleLoginButton}
                     >
-                        {isNowSubmitting ? 'Logowanie...' : 'Zaloguj się'}
+                        {isNowSubmitting ? translateKey.get("login-view-login-wait-button") || "Logowanie..." : translateKey.get("login-view-login-button") || "Zaloguj się"}
                     </button>
                 </div>
                 <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '5px' }}>
@@ -279,7 +279,7 @@ export function LoginView({isLoginProps,onLoginChange,translateKey,onLoginSet}:L
                     onMouseLeave={(e) => (e.target as HTMLButtonElement).style.backgroundColor = '#a57db1'}
                     onClick={()=>setIsRegisterOpen(!isRegisterOpen)}
                     >
-                        Zarejestruj się
+                        {translateKey.get("login-view-register-button") || "Zarejestruj się"}
                     </button>
                 </div>
             </div>

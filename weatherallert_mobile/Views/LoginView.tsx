@@ -131,19 +131,21 @@ export function LoginView({
             style={styles.logo}
             resizeMode="contain"
           />
-          </View>
+        </View>
 
         {responseMessage ? (
           <Text style={styles.serverError}>{responseMessage}</Text>
         ) : null}
 
         <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Login:</Text>
+          <Text style={styles.label}>
+            {translateKey.get('login-view-login-label')}
+          </Text>
           <TextInput
             value={login}
             autoCapitalize="none"
             autoCorrect={false}
-            placeholder="Wpisz login"
+            placeholder={translateKey.get('register-login-label')}
             placeholderTextColor="rgba(255, 255, 255, 0.55)"
             style={[
               styles.input,
@@ -160,13 +162,15 @@ export function LoginView({
         </View>
 
         <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Hasło:</Text>
+          <Text style={styles.label}>
+            {translateKey.get('login-view-password-label')}
+          </Text>
           <TextInput
             value={password}
             secureTextEntry
             autoCapitalize="none"
             autoCorrect={false}
-            placeholder="Wpisz hasło"
+            placeholder={translateKey.get('register-password-label')}
             placeholderTextColor="rgba(255, 255, 255, 0.55)"
             style={[
               styles.input,
@@ -192,7 +196,9 @@ export function LoginView({
           ]}
         >
           <Text style={styles.loginButtonText}>
-            {isNowSubmitting ? 'Logowanie...' : 'Zaloguj się'}
+            {isNowSubmitting
+              ? translateKey.get('login-view-login-wait-button')
+              : translateKey.get('login-view-login-button')}
           </Text>
         </Pressable>
 
@@ -203,7 +209,9 @@ export function LoginView({
             pressed && styles.registerButtonPressed,
           ]}
         >
-          <Text style={styles.registerButtonText}>Zarejestruj się</Text>
+          <Text style={styles.registerButtonText}>
+            {translateKey.get('login-view-register-button')}
+          </Text>
         </Pressable>
       </View>
 
@@ -226,7 +234,7 @@ export function LoginView({
 }
 
 const styles = StyleSheet.create({
-   content: {
+  content: {
     paddingVertical: 24,
     paddingHorizontal: 20,
     alignItems: 'center',

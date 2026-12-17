@@ -112,6 +112,14 @@
     "theme-black": "CIEMNY",
     "theme-olive": "OLIWKOWY",
 
+    "login-view-register-button": "Zarejestruj się",
+    "login-view-login-button": "Zaloguj się",
+    "login-view-login-wait-button": "Logowanie...",
+    "login-view-login-label": "Login:",
+    "login-view-password-label": "Hasło:",
+    "register-login-label": "Wpisz Login:",
+    "register-password-label": "Wpisz Hasło:",
+
     "side-menu-contact-about": "O aplikacji",
     "side-menu-contact-phone": "Numer telefonu",
     "side-menu-contact-album": "Numer albumu",
