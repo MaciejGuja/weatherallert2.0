@@ -1,0 +1,50 @@
+{
+  "theme-logo": "none",
+  "theme-menu-bg": "#f8f9fa",
+  "theme-menu-shadow": "rgba(0,0,0,0.1)",
+  "theme-btn-primary": "#a9b1c0",
+  "theme-btn-primary-text": "#f0f0f0",
+  "theme-side-menu-pressed": "#646977",
+
+  "theme-translate-menu-bg": "#f8f9fa",
+  "theme-translate-menu-pressed": "#646977",
+  "theme-translate-menu-shadow": "rgba(0,0,0,0.1)",
+  "theme-translate-btn-primary": "#a9b1c0",
+  "theme-translate-btn-primary-text": "#f0f0f0",
+
+  "theme-bg-overlay": "rgba(0, 0, 0, 0.4)",
+  "theme-modal-bg": "#f8f9fa",
+  "theme-modal-text": "#373e46",
+  "theme-modal-divider": "#e0e0e0",
+
+  "theme-theme-menu-bg": "#f8f9fa",
+  "theme-theme-menu-pressed": "#646977",
+  "theme-theme-menu-shadow": "rgba(0,0,0,0.1)",
+  "theme-theme-btn-primary": "#a9b1c0",
+  "theme-theme-btn-primary-text": "#f0f0f0",
+
+  "theme-topbar-bg": "#f8f9fa",
+  "theme-topbar-border": "#e0e0e0",
+  "theme-text-primary": "#373e46",
+  "theme-menu-pressed": "#cccfd6",
+  "theme-topbar-button": "#f8f9fa",
+  "theme-topbar-button-pressed": "#cccfd6",
+  "theme-bg-primary": "#ffffff",
+  "theme-bg-secondary": "#f8f9fa",
+  "theme-border-primary": "#e0e0e0",
+  "theme-border-strong": "#c0c0c0",
+  "theme-forecast-day-badge-bg": "#f0f0f0",
+  "theme-forecast-day-badge-text": "#333333",
+  "theme-map-title-synop": "#1a237e",
+  "theme-map-card": "#ffffff",
+
+  "theme-bg-pressed": "#e0e0e0",
+  "theme-map-bg-secondary": "#f8f9fa",
+
+  "theme-theme-icon": "/theme_changer_transparent.png",
+  "theme-translate-icon": "/translate_transparent.png",
+  "theme-settings-icon": "/settings_transparent.png",
+
+  "theme-map-image-synop": "/polska_mapa_szara.png",
+  "theme-map-image-hydro": "/polska_mapa_rzeki.png"
+}

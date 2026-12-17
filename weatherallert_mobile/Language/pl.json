@@ -29,6 +29,16 @@
     "search-station-placeholder": "Szukaj stacji",
     "search-empty": "Brak wyników",
 
+    "theme-white": "JASNY",
+    "theme-black": "CIEMNY",
+    "theme-olive": "OLIWKOWY",
+
+    "theme-theme-menu-bg": "#f8f9fa",
+    "theme-theme-menu-pressed": "#646977",
+    "theme-theme-menu-shadow": "rgba(0,0,0,0.1)",
+    "theme-theme-btn-primary": "#a9b1c0",
+    "theme-theme-btn-primary-text": "#f0f0f0",
+
     "map-marker-meteo-station-code": "Kod stacji:",
     "map-marker-meteo-province": "Województwo:",
     "map-marker-meteo-county": "Powiat:",

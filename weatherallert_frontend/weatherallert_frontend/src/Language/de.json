@@ -91,6 +91,10 @@
     "warning-snowstorms": "Schneeverwehung / Schneesturm",
     "warning-unknown": "Unbekannte Gefahr",
 
+    "theme-white": "HELL",
+    "theme-black": "DUNKEL",
+    "theme-olive": "OLIV",
+
     "warnings-meteorological": "METEOROLOGISCHE WARNHINWEISE:",
     "warnings-hydrological": "HYDROLOGISCHE WARNHINWEISE:",
     "warning-info-level": "Warnstufe:",

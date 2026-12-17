@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ViewInstance } from 'react-native';
-import type { LanguageCode } from '../App';
+import type { LanguageCode, ThemeCode } from '../App';
 import {
   View,
   Text,
@@ -8,10 +8,12 @@ import {
   Image,
   StyleSheet,
   Platform,
+  type ImageSourcePropType,
 } from 'react-native';
 import { SideSettingsMenu } from './SideSettingsMenu';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TranslateSettingsMenu } from './TranslateSettingsMenu';
+import { ThemeSettingsMenu } from './ThemeSettingsMenu';
 
 type ViewType = 'none' | 'conditions' | 'forecast' | 'allerts';
 
@@ -19,45 +21,108 @@ type TopMenuProps = {
   onViewChanged: (view: ViewType) => void;
   onLogout: () => void;
   translateKey: Map<string, string>;
+  themeManager: Map<string, string>;
+  onThemeChange: (code: ThemeCode) => void;
   onLanguageChange: (code: LanguageCode) => void;
   activeView?: ViewType;
 };
 
+const LOGO_MAP: Record<string, ImageSourcePropType> = {
+  '/weather_allert_logo_transparent.png': require('../assets/weather_allert_logo_transparent.png'),
+  '/weather_allert_logo_white.png': require('../assets/weather_allert_logo_white.png'),
+  '/weather_allert_logo_olive.png': require('../assets/weather_allert_logo_olive.png'),
+};
+
+const ICON_MAP: Record<string, ImageSourcePropType> = {
+  '/theme_changer_transparent.png': require('../assets/theme_changer_transparent.png'),
+  '/theme_changer_white.png': require('../assets/theme_changer_white.png'),
+  '/theme_changer_olive.png': require('../assets/theme_changer_olive.png'),
+  '/translate_transparent.png': require('../assets/translate_transparent.png'),
+  '/translate_white.png': require('../assets/translate_white.png'),
+  '/translate_olive.png': require('../assets/translate_olive.png'),
+  '/settings_transparent.png': require('../assets/settings_transparent.png'),
+  '/settings_white.png': require('../assets/settings_white.png'),
+  '/settings_olive.png': require('../assets/settings_olive.png'),
+};
+
+function resolveImage(
+  map: Record<string, ImageSourcePropType>,
+  key: string | undefined | null,
+  fallback: ImageSourcePropType
+): ImageSourcePropType {
+  if (!key || key === 'none' || key.startsWith('invert(')) return fallback;
+  return map[key] ?? fallback;
+}
+
 export function TopMenu({
   onViewChanged,
   translateKey,
+  themeManager,
+  onThemeChange,
   activeView = 'none',
   onLogout,
   onLanguageChange,
 }: TopMenuProps) {
   const [isSideSettingsOpen, setSettingsOpen] = useState(false);
   const [isTranslateSettingsOpen, setIsTranslateSettingsOpen] = useState(false);
+  const [isThemeSettingsOpen, setIsThemeSettingsOpen] = useState(false);
 
   const menuRef = useRef<ViewInstance | null>(null);
   const settingsBtnRef = useRef<ViewInstance | null>(null);
   const translateBtnRef = useRef<ViewInstance | null>(null);
+  const themeBtnRef = useRef<ViewInstance | null>(null);
 
   const insets = useSafeAreaInsets();
 
+  const bg = themeManager?.get('theme-topbar-bg') ?? '#f8f9fa';
+  const border = themeManager?.get('theme-topbar-border') ?? '#e0e0e0';
+  const textColor = themeManager?.get('theme-text-primary') ?? '#373e46';
+  const btnBg = themeManager?.get('theme-topbar-button') ?? '#f8f9fa';
+  const btnPressed = themeManager?.get('theme-topbar-button-pressed') ?? '#cccfd6';
+
+  const logoSrc = resolveImage(
+    LOGO_MAP,
+    themeManager?.get('theme-logo'),
+    require('../assets/weather_allert_logo_transparent.png')
+  );
+  const themeIconSrc = resolveImage(
+    ICON_MAP,
+    themeManager?.get('theme-theme-icon'),
+    require('../assets/theme_changer_transparent.png')
+  );
+  const translateIconSrc = resolveImage(
+    ICON_MAP,
+    themeManager?.get('theme-translate-icon'),
+    require('../assets/translate_transparent.png')
+  );
+  const settingsIconSrc = resolveImage(
+    ICON_MAP,
+    themeManager?.get('theme-settings-icon'),
+    require('../assets/settings_transparent.png')
+  );
+
   return (
     <>
-      <View style={[styles.topBar, { paddingTop: insets.top }]}>
+      <View style={[styles.topBar, { paddingTop: insets.top, backgroundColor: bg, borderBottomColor: border }]}>
         <Image
-          source={require('../assets/weather_allert_logo_transparent.png')}
+          source={logoSrc}
           style={styles.logo}
           resizeMode="contain"
         />
 
         <View style={styles.topActions}>
           <Pressable
+            ref={themeBtnRef}
             style={({ pressed }) => [
               styles.topIconButton,
-              pressed && styles.topIconButtonPressed,
+              { backgroundColor: pressed ? btnPressed : btnBg },
             ]}
-            onPress={() => {}}
+            onPress={() => {
+              setIsThemeSettingsOpen(!isThemeSettingsOpen);
+            }}
           >
             <Image
-              source={require('../assets/theme_changer_transparent.png')}
+              source={themeIconSrc}
               style={styles.topIcon}
               resizeMode="contain"
             />
@@ -67,14 +132,14 @@ export function TopMenu({
             ref={translateBtnRef}
             style={({ pressed }) => [
               styles.topIconButton,
-              pressed && styles.topIconButtonPressed,
+              { backgroundColor: pressed ? btnPressed : btnBg },
             ]}
             onPress={() => {
               setIsTranslateSettingsOpen(!isTranslateSettingsOpen);
             }}
           >
             <Image
-              source={require('../assets/translate_transparent.png')}
+              source={translateIconSrc}
               style={styles.topIcon}
               resizeMode="contain"
             />
@@ -84,14 +149,14 @@ export function TopMenu({
             ref={settingsBtnRef}
             style={({ pressed }) => [
               styles.topIconButton,
-              pressed && styles.topIconButtonPressed,
+              { backgroundColor: pressed ? btnPressed : btnBg },
             ]}
             onPress={() => {
               setSettingsOpen(!isSideSettingsOpen);
             }}
           >
             <Image
-              source={require('../assets/settings_transparent.png')}
+              source={settingsIconSrc}
               style={styles.topIcon}
               resizeMode="contain"
             />
@@ -99,17 +164,17 @@ export function TopMenu({
         </View>
       </View>
 
-      <View style={[styles.bottomBar, { paddingBottom: insets.bottom }]}>
+      <View style={[styles.bottomBar, { paddingBottom: insets.bottom, backgroundColor: bg, borderTopColor: border }]}>
         <View style={styles.bottomContent}>
           <Pressable
             style={({ pressed }) => [
               styles.menuOption,
-              activeView === 'conditions' && styles.menuOptionActive,
-              pressed && styles.menuOptionPressed,
+              { backgroundColor: activeView === 'conditions' ? btnPressed : btnBg },
+              pressed && { backgroundColor: btnPressed },
             ]}
             onPress={() => onViewChanged('conditions')}
           >
-            <Text style={styles.menuOptionText}>
+            <Text style={[styles.menuOptionText, { color: textColor }]}>
               {translateKey.get('tob-bar-current-conditions')}
             </Text>
           </Pressable>
@@ -117,12 +182,12 @@ export function TopMenu({
           <Pressable
             style={({ pressed }) => [
               styles.menuOption,
-              activeView === 'forecast' && styles.menuOptionActive,
-              pressed && styles.menuOptionPressed,
+              { backgroundColor: activeView === 'forecast' ? btnPressed : btnBg },
+              pressed && { backgroundColor: btnPressed },
             ]}
             onPress={() => onViewChanged('forecast')}
           >
-            <Text style={styles.menuOptionText}>
+            <Text style={[styles.menuOptionText, { color: textColor }]}>
               {translateKey.get('tob-bar-weather-conditions')}
             </Text>
           </Pressable>
@@ -130,23 +195,46 @@ export function TopMenu({
           <Pressable
             style={({ pressed }) => [
               styles.menuOption,
-              activeView === 'allerts' && styles.menuOptionActive,
-              pressed && styles.menuOptionPressed,
+              { backgroundColor: activeView === 'allerts' ? btnPressed : btnBg },
+              pressed && { backgroundColor: btnPressed },
             ]}
             onPress={() => onViewChanged('allerts')}
           >
-            <Text style={styles.menuOptionText}>
+            <Text style={[styles.menuOptionText, { color: textColor }]}>
               {translateKey.get('tob-bar-weather-dangers')}
             </Text>
           </Pressable>
         </View>
       </View>
+
       <SideSettingsMenu
-        isOpen={isSideSettingsOpen} onClose={()=>setSettingsOpen(false)} toggleButtonRef={settingsBtnRef} onLogout={()=>onLogout()} translateKey={translateKey}
-     />
-     <TranslateSettingsMenu
-                        isOpen={isTranslateSettingsOpen} onClose={()=>setIsTranslateSettingsOpen(false)} toggleButtonRef={translateBtnRef} onLogout={()=>onLogout()} translateKey={translateKey} onLanguageChange={onLanguageChange}
-                    />
+        isOpen={isSideSettingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        toggleButtonRef={settingsBtnRef}
+        themeManager={themeManager}
+        onLogout={() => onLogout()}
+        translateKey={translateKey}
+      />
+
+      <TranslateSettingsMenu
+        isOpen={isTranslateSettingsOpen}
+        themeManager={themeManager}
+        onClose={() => setIsTranslateSettingsOpen(false)}
+        toggleButtonRef={translateBtnRef}
+        onLogout={() => onLogout()}
+        translateKey={translateKey}
+        onLanguageChange={onLanguageChange}
+      />
+
+      <ThemeSettingsMenu
+        isOpen={isThemeSettingsOpen}
+        onClose={() => setIsThemeSettingsOpen(false)}
+        toggleButtonRef={themeBtnRef}
+        themeManager={themeManager}
+        onLogout={() => onLogout()}
+        translateKey={translateKey}
+        onThemeChange={onThemeChange}
+      />
     </>
   );
 }
@@ -163,9 +251,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingLeft: 5,
     paddingRight: 16,
-    backgroundColor: '#f8f9fa',
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
     zIndex: 1000,
   },
   logo: {
@@ -183,12 +269,8 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#eceff3',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  topIconButtonPressed: {
-    backgroundColor: '#cccfd6',
   },
   topIcon: {
     width: 34,
@@ -200,9 +282,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     minHeight: 140,
-    backgroundColor: '#f8f9fa',
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
     zIndex: 1000,
     justifyContent: 'center',
   },
@@ -220,25 +300,17 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 8,
     borderRadius: 36,
-    backgroundColor: '#eceff3',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  menuOptionActive: {
-    backgroundColor: '#d5dae2',
-  },
-  menuOptionPressed: {
-    backgroundColor: '#cccfd6',
-  },
   menuOptionText: {
-    color: '#373e46',
     fontSize: 14,
     fontWeight: '600',
     fontFamily: Platform.select({
-  ios: 'Courier',
-  android: 'monospace',
-  default: 'monospace',
-}),
+      ios: 'Courier',
+      android: 'monospace',
+      default: 'monospace',
+    }),
     textAlign: 'center',
   },
 });

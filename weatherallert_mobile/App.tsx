@@ -10,12 +10,16 @@ import {MeteoAllertDataCollector, type MeteoAllertDataProps} from './WeatherAPI/
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 export type ViewType = 'none' | 'conditions' | 'forecast' | 'allerts';
 export type LanguageCode = "pl" | "en" | "de";
+import {ThemeController} from './Themes/ThemeController'
+export type ThemeCode = "wh" | "bl" | "ol";
 export default function App() {
     const [view, setView] = useState<ViewType>('none');
     const [isLogin, setIsLogin] = useState<boolean>(false);
     const [translateKey,setTranslateKey]=useState<Map<string,string>>(new Map());
     const [languageCode, setLanguageCode] = useState<LanguageCode>("en");
     const [meteoAlertsForMap, setMeteoAlertsForMap] = useState<MeteoAllertDataProps[]>([]);
+    const [themeCode, setThemeCode] = useState<ThemeCode>("ol");
+    const [themeManager,setThemeManager]=useState<Map<string,string>>(new Map());
     useEffect(() => {
         let canceled = false;
         LanguageController({ languageCode })
@@ -23,6 +27,13 @@ export default function App() {
             .catch(err => console.error("BŁĄD TŁUMACZEŃ", err));
         return () => { canceled = true; };
 }, [languageCode]);
+useEffect(() => {
+        let canceled = false;
+        ThemeController({ themeCode })
+            .then(map => { if (!canceled) setThemeManager(map); })
+            .catch(err => console.error("BŁĄD MOTYWU", err));
+        return () => { canceled = true; };
+}, [themeCode]);
     useEffect(() => {
         let canceled = false;
         const load = () => {
@@ -37,7 +48,7 @@ export default function App() {
     return (
         <SafeAreaProvider>
         <View style={styles.container}>
-            {!isLogin && <LoginView isLoginProps={isLogin} onLoginChange={setIsLogin} translateKey={translateKey}/>}
+            {!isLogin && <LoginView isLoginProps={isLogin} onLoginChange={setIsLogin} translateKey={translateKey} />}
             {isLogin && (
             <>      
             <TopMenu
@@ -46,11 +57,12 @@ export default function App() {
                 translateKey={translateKey}
                 onLanguageChange={setLanguageCode}
                 activeView={view}
+                themeManager={themeManager} onThemeChange={setThemeCode}
                 />
             
-                {view === 'conditions' && <MapView translateKey={translateKey} meteoCollector={meteoAlertsForMap}/>}
-                {view === 'forecast' && <WeatherForecastView translateKey={translateKey}/>}
-                {view === 'allerts' && <WeatherAllertView translateKey={translateKey}/>}
+                {view === 'conditions' && <MapView translateKey={translateKey} meteoCollector={meteoAlertsForMap} themeManager={themeManager}/>}
+                {view === 'forecast' && <WeatherForecastView translateKey={translateKey} themeManager={themeManager}/>}
+                {view === 'allerts' && <WeatherAllertView translateKey={translateKey} themeManager={themeManager}/>}
             </>
             )}
         </View>

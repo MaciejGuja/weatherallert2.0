@@ -70,6 +70,10 @@
     "translate-menu-english": "Englisch",
     "translate-menu-german": "Deutsch",
 
+    "theme-white": "HELL",
+    "theme-black": "DUNKEL",
+    "theme-olive": "OLIV",
+
     "warning-storms": "Gewitter",
     "warning-dense-fog": "Dichter Nebel",
     "warning-rapid-water-rises": "Rascher Wasseranstieg",

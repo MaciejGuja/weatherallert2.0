@@ -20,6 +20,7 @@ import { APP_HEADER_HEIGHT, APP_NAV_HEIGHT } from '../map/Synop';
 
 type WeatherAllertViewProps = {
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 };
 
 function backgroudLevel(x: string): string {
@@ -116,11 +117,16 @@ type CombinedAlert =
     | { type: 'meteo'; data: MeteoAllertDataProps }
     | { type: 'hydro'; data: HydroAllertDataProps };
 
-export function WeatherAllertView({ translateKey }: WeatherAllertViewProps) {
+export function WeatherAllertView({ translateKey, themeManager }: WeatherAllertViewProps) {
     const [meteoAlerts, setMeteoAlerts] = useState<MeteoAllertDataProps[]>([]);
     const [hydroAlerts, setHydroAlerts] = useState<HydroAllertDataProps[]>([]);
     const [selectedMeteoAlert, setSelectedMeteoAlert] = useState<MeteoAllertDataProps | null>(null);
     const [selectedHydroAlert, setSelectedHydroAlert] = useState<HydroAllertDataProps | null>(null);
+
+    const bgPrimary = themeManager?.get('theme-bg-primary') ?? '#ffffff';
+    const borderPrimary = themeManager?.get('theme-border-primary') ?? '#e0e0e0';
+    const textPrimary = themeManager?.get('theme-text-primary') ?? '#373e46';
+    const textMuted = themeManager?.get('theme-text-secondary') ?? '#666666';
 
     useEffect(() => {
         MeteoAllertDataCollector()
@@ -143,10 +149,10 @@ export function WeatherAllertView({ translateKey }: WeatherAllertViewProps) {
     }, [hydroAlerts, meteoAlerts]);
 
     return (
-        <View style={styles.root}>
+        <View style={[styles.root, { backgroundColor: bgPrimary }]}>
             {combinedAlerts.length === 0 ? (
                 <View style={styles.emptyBox}>
-                    <Text style={styles.emptyText}>Brak ostrzeżeń</Text>
+                    <Text style={[styles.emptyText, { color: textMuted }]}>Brak ostrzeżeń</Text>
                 </View>
             ) : (
                 <ScrollView
@@ -163,7 +169,7 @@ export function WeatherAllertView({ translateKey }: WeatherAllertViewProps) {
                                     key={`hydro-${alert.eventId}-${index}`}
                                     style={({ pressed }) => [
                                         styles.alertCard,
-                                        { backgroundColor: backgroudLevel(alert.level) },
+                                        { backgroundColor: backgroudLevel(alert.level), borderColor: borderPrimary },
                                         pressed && styles.alertCardPressed,
                                     ]}
                                     onPress={() => setSelectedHydroAlert(alert)}
@@ -196,7 +202,7 @@ export function WeatherAllertView({ translateKey }: WeatherAllertViewProps) {
                                 key={`meteo-${alert.eventId}-${index}`}
                                 style={({ pressed }) => [
                                     styles.alertCard,
-                                    { backgroundColor: backgroudLevel(alert.level) },
+                                    { backgroundColor: backgroudLevel(alert.level), borderColor: borderPrimary },
                                     pressed && styles.alertCardPressed,
                                 ]}
                                 onPress={() => setSelectedMeteoAlert(alert)}
@@ -229,6 +235,7 @@ export function WeatherAllertView({ translateKey }: WeatherAllertViewProps) {
                     onClose={() => setSelectedMeteoAlert(null)}
                     meteo={selectedMeteoAlert}
                     translateKey={translateKey}
+                    themeManager={themeManager}
                 />
             )}
 
@@ -237,6 +244,7 @@ export function WeatherAllertView({ translateKey }: WeatherAllertViewProps) {
                     onClose={() => setSelectedHydroAlert(null)}
                     hydro={selectedHydroAlert}
                     translateKey={translateKey}
+                    themeManager={themeManager}
                 />
             )}
         </View>
@@ -247,20 +255,24 @@ export function AllertMeteo({
     onClose,
     meteo,
     translateKey,
+    themeManager,
 }: {
     onClose: () => void;
     meteo: MeteoAllertDataProps;
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 }) {
     const iconSource = resolveAlertIcon(meteo.eventName);
+    const overlay = themeManager?.get('theme-bg-overlay') ?? 'rgba(0, 0, 0, 0.45)';
+    const divider = themeManager?.get('theme-modal-divider') ?? '#e0e0e0';
 
     return (
         <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-            <View style={styles.modalBackdrop}>
+            <View style={[styles.modalBackdrop, { backgroundColor: overlay }]}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
                 <View style={[styles.modalBox, { backgroundColor: backgroudLevel(meteo.level) }]}>
-                    <View style={styles.dragHandle} />
+                    <View style={[styles.dragHandle, { borderBottomColor: divider }]} />
 
                     <Pressable style={styles.closeButton} onPress={onClose} accessibilityLabel="Zamknij">
                         <Text style={styles.closeButtonText}>✕</Text>
@@ -358,20 +370,24 @@ export function AllertHydro({
     onClose,
     hydro,
     translateKey,
+    themeManager,
 }: {
     onClose: () => void;
     hydro: HydroAllertDataProps;
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 }) {
     const iconSource = resolveAlertIcon(hydro.eventName);
+    const overlay = themeManager?.get('theme-bg-overlay') ?? 'rgba(0, 0, 0, 0.45)';
+    const divider = themeManager?.get('theme-modal-divider') ?? '#e0e0e0';
 
     return (
         <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-            <View style={styles.modalBackdrop}>
+            <View style={[styles.modalBackdrop, { backgroundColor: overlay }]}>
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
                 <View style={[styles.modalBox, { backgroundColor: backgroudLevel(hydro.level) }]}>
-                    <View style={styles.dragHandle} />
+                    <View style={[styles.dragHandle, { borderBottomColor: divider }]} />
 
                     <Pressable style={styles.closeButton} onPress={onClose} accessibilityLabel="Zamknij">
                         <Text style={styles.closeButtonText}>✕</Text>
@@ -449,7 +465,6 @@ export function AllertHydro({
 const styles = StyleSheet.create({
     root: {
         flex: 1,
-        backgroundColor: '#ffffff',
         paddingTop: APP_HEADER_HEIGHT,
         paddingBottom: APP_NAV_HEIGHT,
     },
@@ -460,7 +475,6 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         fontSize: 16,
-        color: '#666666',
     },
     scroll: {
         flex: 1,
@@ -473,7 +487,6 @@ const styles = StyleSheet.create({
     alertCard: {
         width: '100%',
         borderWidth: 1,
-        borderColor: '#e0e0e0',
         borderRadius: 10,
         padding: 12,
     },
@@ -512,7 +525,6 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.45)',
     },
     modalBox: {
         width: '90%',
@@ -530,7 +542,6 @@ const styles = StyleSheet.create({
         zIndex: 10,
         backgroundColor: '#000000',
         borderBottomWidth: 1,
-        borderBottomColor: '#e0e0e0',
     },
     closeButton: {
         position: 'absolute',

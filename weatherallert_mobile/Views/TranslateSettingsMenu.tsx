@@ -5,8 +5,9 @@ import {
   Text,
   Pressable,
   StyleSheet,
+  Platform,
+  type ViewInstance,
 } from 'react-native';
-import type { ViewInstance } from 'react-native';
 import type { LanguageCode } from '../App';
 
 type TranslateSettingsProps = {
@@ -16,6 +17,7 @@ type TranslateSettingsProps = {
   onLogout: () => void;
   translateKey: Map<string, string>;
   onLanguageChange: (code: LanguageCode) => void;
+  themeManager: Map<string, string>;
 };
 
 type FlagProps = {
@@ -82,12 +84,18 @@ export function TranslateSettingsMenu({
   onClose,
   translateKey,
   onLanguageChange,
+  themeManager,
 }: TranslateSettingsProps) {
   const menuRef = useRef<ViewInstance | null>(null);
 
   const handleLanguage = (code: LanguageCode) => {
     onLanguageChange(code);
   };
+
+  const menuBg = themeManager?.get('theme-mobile-theme-menu-bg') ?? '#f8f9fa';
+  const menuPressed = themeManager?.get('theme-mobile-theme-menu-pressed') ?? '#cccfd6';
+  const menuShadow = themeManager?.get('theme-mobile-theme-menu-shadow') ?? 'rgba(0,0,0,0.1)';
+  const btnText = themeManager?.get('theme-mobile-text-primary') ?? '#373e46';
 
   return (
     <>
@@ -101,6 +109,8 @@ export function TranslateSettingsMenu({
         style={[
           styles.menu,
           {
+            backgroundColor: menuBg,
+            shadowColor: menuShadow,
             transform: [{ translateX: isOpen ? 0 : 300 }],
           },
         ]}
@@ -108,12 +118,12 @@ export function TranslateSettingsMenu({
         <Pressable
           style={({ pressed }) => [
             styles.btnPrimary,
-            pressed && styles.btnPrimaryPressed,
+            pressed && { backgroundColor: menuPressed },
           ]}
           onPress={() => handleLanguage('pl')}
         >
           <FlagPL />
-          <Text style={styles.btnLanguageText}>
+          <Text style={[styles.btnLanguageText, { color: btnText }]}>
             {translateKey.get('translate-menu-polish')}
           </Text>
         </Pressable>
@@ -121,12 +131,12 @@ export function TranslateSettingsMenu({
         <Pressable
           style={({ pressed }) => [
             styles.btnPrimary,
-            pressed && styles.btnPrimaryPressed,
+            pressed && { backgroundColor: menuPressed },
           ]}
           onPress={() => handleLanguage('en')}
         >
           <FlagGB />
-          <Text style={styles.btnLanguageText}>
+          <Text style={[styles.btnLanguageText, { color: btnText }]}>
             {translateKey.get('translate-menu-english')}
           </Text>
         </Pressable>
@@ -134,12 +144,12 @@ export function TranslateSettingsMenu({
         <Pressable
           style={({ pressed }) => [
             styles.btnPrimary,
-            pressed && styles.btnPrimaryPressed,
+            pressed && { backgroundColor: menuPressed },
           ]}
           onPress={() => handleLanguage('de')}
         >
           <FlagDE />
-          <Text style={styles.btnLanguageText}>
+          <Text style={[styles.btnLanguageText, { color: btnText }]}>
             {translateKey.get('translate-menu-german')}
           </Text>
         </Pressable>
@@ -164,10 +174,8 @@ const styles = StyleSheet.create({
     right: 0,
     width: 220,
     paddingVertical: 8,
-    backgroundColor: '#f8f9fa',
     zIndex: 1501,
     borderRadius: 12,
-    shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 8,
     shadowOffset: { width: -2, height: 2 },
@@ -181,11 +189,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     columnGap: 12,
   },
-  btnPrimaryPressed: {
-    backgroundColor: '#cccfd6',
-  },
   btnLanguageText: {
-    color: '#373e46',
     fontSize: 15,
     fontWeight: '500',
   },

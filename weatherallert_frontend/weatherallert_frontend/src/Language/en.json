@@ -107,6 +107,10 @@
     "side-menu-repeat-new-password": "Repeat New Password:",
     "side-menu-acutual-password": "Enter Current Password:",
 
+    "theme-white": "BRIGHT",
+    "theme-black": "DARK",
+    "theme-olive": "OLIVE",
+
     "side-menu-contact-about": "About the app",
     "side-menu-contact-phone": "Phone Number",
     "side-menu-contact-album": "Album Number",

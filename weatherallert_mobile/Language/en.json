@@ -91,6 +91,10 @@
     "warning-snowstorms": "Blizzards / Snowstorms",
     "warning-unknown": "Unknown hazard",
 
+    "theme-white": "BRIGHT",
+    "theme-black": "DARK",
+    "theme-olive": "OLIVE",
+
     "warnings-meteorological": "METEOROLOGICAL WARNINGS:",
     "warnings-hydrological": "HYDROLOGICAL WARNINGS:",
     "warning-info-level": "Warning level:",

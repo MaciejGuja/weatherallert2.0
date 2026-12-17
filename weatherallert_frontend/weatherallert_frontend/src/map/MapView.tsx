@@ -12,9 +12,12 @@ import type { MeteoAllertDataProps } from '../WeatherAPI/AllertDataCollector'
 type MapProps={
     translateKey: Map<string, string>;
     meteoCollector: MeteoAllertDataProps[];
+    themeManager: Map<string, string>;
 }
-export default function MapView({translateKey,meteoCollector}: MapProps) {
+export default function MapView({translateKey,meteoCollector,themeManager}: MapProps) {
     const [dataType, setDataType] = useState<DataType>('synop');
+
+    const bgPrimary = themeManager?.get('theme-bg-primary') ?? '#ffffff';
 
     const { synopStations, meteoStations, hydroStations, loading } = useStations(dataType);
     const { geoData, powiatGeoData, gminaGeoData } = useGeoData();
@@ -28,7 +31,7 @@ export default function MapView({translateKey,meteoCollector}: MapProps) {
     const modal = useProvinceModal({ dataType, geoData, powiatGeoData, gminaGeoData, allStations, activeStations });
 
     return (
-        <div style={{ position: 'fixed', inset: 0, background: '#ffffff', overflow: 'hidden' }}>
+        <div style={{ position: 'fixed', inset: 0, background: bgPrimary, overflow: 'hidden' }}>
 
             <MainMap
                 dataType={dataType}
@@ -41,6 +44,7 @@ export default function MapView({translateKey,meteoCollector}: MapProps) {
                 powiatGeoData={powiatGeoData}
                 alertLevels={alertLevels}
                 onSelectProvince={modal.handleSelectProvince}
+                themeManager={themeManager}
                 translateKey={translateKey}
             />
 
@@ -62,6 +66,7 @@ export default function MapView({translateKey,meteoCollector}: MapProps) {
                     onSelectPowiat={modal.setSelectedPowiat}
                     onClose={modal.closeModal}
                     translateKey={translateKey}
+                    themeManager={themeManager}
                 />
             )}
             <CityScan
@@ -69,8 +74,10 @@ export default function MapView({translateKey,meteoCollector}: MapProps) {
                 stationData={allStations}
                 onSelectStation={modal.openStation}
                 translateKey={translateKey}
+                themeManager={themeManager}
             />
             <DataTypeMenu
+                themeManager={themeManager}
                 dataType={dataType}
                 synopCount={synopStations.length}
                 meteoCount={meteoStations.length}

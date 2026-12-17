@@ -86,6 +86,7 @@ function resolveWeatherIcon(icon: string | null | undefined): ImageSourcePropTyp
 
 type WeatherForecastViewProps = {
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 };
 
 type ForecastDay = {
@@ -136,9 +137,16 @@ function getDayLabel(index: number): string {
     }).format(d);
 }
 
-export function WeatherForecastView({ translateKey }: WeatherForecastViewProps) {
+export function WeatherForecastView({ translateKey, themeManager }: WeatherForecastViewProps) {
     const [query, setQuery] = useState('');
     const [inputValue, setInputValue] = useState('');
+
+    const bgPrimary = themeManager?.get('theme-bg-primary') ?? '#ffffff';
+    const bgSecondary = themeManager?.get('theme-bg-secondary') ?? '#f8f9fa';
+    const borderPrimary = themeManager?.get('theme-border-primary') ?? '#e0e0e0';
+    const borderStrong = themeManager?.get('theme-border-strong') ?? '#c0c0c0';
+    const textPrimary = themeManager?.get('theme-text-primary') ?? '#222222';
+    const textSecondary = themeManager?.get('theme-text-secondary') ?? '#888888';
 
     const handleSearch = () => {
         if (inputValue.trim()) {
@@ -150,16 +158,16 @@ export function WeatherForecastView({ translateKey }: WeatherForecastViewProps) 
     };
 
     return (
-        <View style={styles.root}>
+        <View style={[styles.root, { backgroundColor: bgPrimary }]}>
             <View style={styles.topArea}>
-                <View style={styles.searchBox}>
+                <View style={[styles.searchBox, { backgroundColor: bgSecondary, borderColor: borderPrimary }]}>
                     <TextInput
-                        style={styles.searchInput}
+                        style={[styles.searchInput, { backgroundColor: bgPrimary, borderColor: borderStrong, color: textPrimary }]}
                         value={inputValue}
                         onChangeText={setInputValue}
                         onSubmitEditing={handleSearch}
                         placeholder={translateKey.get('forecast-input-text') || 'Wpisz nazwę miasta...'}
-                        placeholderTextColor="#888888"
+                        placeholderTextColor={textSecondary}
                         accessibilityLabel="Szukaj Miasta"
                         returnKeyType="search"
                         autoCorrect={false}
@@ -183,6 +191,7 @@ export function WeatherForecastView({ translateKey }: WeatherForecastViewProps) 
                                 city={query}
                                 index={index}
                                 translateKey={translateKey}
+                                themeManager={themeManager}
                             />
                         </View>
                     ))}
@@ -196,13 +205,21 @@ export function ForecastMarkerInput({
     city,
     index,
     translateKey,
+    themeManager,
 }: {
     city: string;
     index: number;
     query?: string;
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 }) {
     const [forecast, setForecast] = useState<ForecastDay[]>([]);
+
+    const bgSecondary = themeManager?.get('theme-bg-secondary') ?? '#f8f9fa';
+    const borderPrimary = themeManager?.get('theme-border-primary') ?? '#e0e0e0';
+    const textPrimary = themeManager?.get('theme-text-primary') ?? '#333333';
+    const forecastBadgeBg = themeManager?.get('theme-forecast-day-badge-bg') ?? '#e3f2fd';
+    const forecastBadgeText = themeManager?.get('theme-forecast-day-badge-text') ?? '#0077b6';
 
     useEffect(() => {
         let canceled = false;
@@ -219,15 +236,17 @@ export function ForecastMarkerInput({
     const dayLabel = day?.date ? day.date : getDayLabel(index);
 
     return (
-        <View style={styles.inputCard}>
+        <View style={[styles.inputCard, { backgroundColor: bgSecondary, borderColor: borderPrimary }]}>
             <View style={styles.inputCardHeader}>
-                <Text style={styles.inputCity} numberOfLines={1}>
+                <Text style={[styles.inputCity, { color: textPrimary }]} numberOfLines={1}>
                     {city}
                 </Text>
-                <Text style={styles.inputBadge}>{dayLabel}</Text>
+                <Text style={[styles.inputBadge, { backgroundColor: forecastBadgeBg, color: forecastBadgeText }]}>
+                    {dayLabel}
+                </Text>
             </View>
 
-            <View style={styles.inputDivider} />
+            <View style={[styles.inputDivider, { backgroundColor: borderPrimary }]} />
 
             <View style={styles.inputCardBody}>
                 {iconSource ? (
@@ -240,28 +259,28 @@ export function ForecastMarkerInput({
                     <View style={styles.weatherIconPlaceholder} />
                 )}
 
-                <Text style={styles.inputValue}>
+                <Text style={[styles.inputValue, { color: textPrimary }]}>
                     <Text style={styles.inputBold}>
                         {translateKey.get('forecast-input-temperature')}{' '}
                     </Text>
                     {day?.tempMaxC ?? '-'} °C
                 </Text>
 
-                <Text style={styles.inputValue}>
+                <Text style={[styles.inputValue, { color: textPrimary }]}>
                     <Text style={styles.inputBold}>
                         {translateKey.get('forecast-input-wind')}{' '}
                     </Text>
                     {day?.windSpeedKph ?? '-'} km/h
                 </Text>
 
-                <Text style={styles.inputValue}>
+                <Text style={[styles.inputValue, { color: textPrimary }]}>
                     <Text style={styles.inputBold}>
                         {translateKey.get('forecast-input-wind-2')}
                     </Text>{' '}
                     {day?.windGustKph ?? '-'} km/h
                 </Text>
 
-                <Text style={styles.inputValue}>
+                <Text style={[styles.inputValue, { color: textPrimary }]}>
                     <Text style={styles.inputBold}>
                         {translateKey.get('forecast-input-rain')}{' '}
                     </Text>
@@ -275,7 +294,6 @@ export function ForecastMarkerInput({
 const styles = StyleSheet.create({
     root: {
         flex: 1,
-        backgroundColor: '#ffffff',
         paddingTop: APP_HEADER_HEIGHT,
         paddingBottom: APP_NAV_HEIGHT,
     },
@@ -288,9 +306,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#f8f9fa',
         borderWidth: 1,
-        borderColor: '#e0e0e0',
         borderRadius: 10,
         padding: 8,
     },
@@ -300,9 +316,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#c0c0c0',
-        backgroundColor: '#ffffff',
-        color: '#222222',
         fontSize: 17,
     },
     searchButton: {
@@ -328,9 +341,7 @@ const styles = StyleSheet.create({
         width: '100%',
     },
     inputCard: {
-        backgroundColor: '#f8f9fa',
         borderWidth: 1,
-        borderColor: '#e0e0e0',
         borderRadius: 10,
         paddingHorizontal: 16,
         paddingVertical: 14,
@@ -344,14 +355,11 @@ const styles = StyleSheet.create({
     },
     inputCity: {
         flex: 1,
-        color: '#333333',
         fontSize: 20,
         fontWeight: '700',
     },
     inputBadge: {
         fontSize: 13,
-        backgroundColor: '#e3f2fd',
-        color: '#0077b6',
         paddingHorizontal: 10,
         paddingVertical: 5,
         borderRadius: 4,
@@ -361,7 +369,6 @@ const styles = StyleSheet.create({
     },
     inputDivider: {
         height: 1,
-        backgroundColor: '#e0e0e0',
         marginBottom: 14,
     },
     inputCardBody: {
@@ -379,7 +386,6 @@ const styles = StyleSheet.create({
     },
     inputValue: {
         fontSize: 17,
-        color: '#333333',
         textAlign: 'center',
     },
     inputBold: {

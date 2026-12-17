@@ -33,6 +33,7 @@ import { MeteoMarker, MeteoPresentation, filterCapitalMeteo, normalizeMeteoData,
 import { HydroMarker, HydroPresentation, filterCapitalHydro, normalizeHydroData, type HydroStation } from './Hydro';
 import { POWIAT_DETAIL_MAPS, type PowiatDetailMapInfo } from '../assets/powiat_detail/powiatDetailMaps';
 import type { MeteoAllertDataProps } from '../WeatherAPI/AllertDataCollector';
+
 declare global {
     interface NodeRequire {
         context(directory: string, useSubdirectories: boolean, regExp: RegExp): {
@@ -42,7 +43,7 @@ declare global {
     }
 }
 
-const API_URL= Platform.OS === 'android' ? 'http://192.168.0.100:8080' : 'http://192.168.0.100:8080';
+const API_URL = Platform.OS === 'android' ? 'http://192.168.0.100:8080' : 'http://192.168.0.100:8080';
 export const PAGE_GAP = 16;
 export const BOTTOM_MENU_HEIGHT = 96;
 export const APP_HEADER_HEIGHT = 140;
@@ -55,6 +56,34 @@ export const MAP_WIDTH = 1000;
 
 export const MAP_IMAGE_GRAY: ImageSourcePropType = require('../assets/polska_mapa_szara.png');
 export const MAP_IMAGE_RIVERS: ImageSourcePropType = require('../assets/polska_mapa_rzeki.png');
+export const MAP_IMAGE_GRAY_DARK: ImageSourcePropType = require('../assets/polska_mapa_szara_dark.png');
+export const MAP_IMAGE_RIVERS_DARK: ImageSourcePropType = require('../assets/polska_mapa_rzeki_dark.png');
+
+const MAP_IMAGES: Record<string, ImageSourcePropType> = {
+    'assets/polska_mapa_szara.png': require('../assets/polska_mapa_szara.png'),
+    'assets/polska_mapa_rzeki.png': require('../assets/polska_mapa_rzeki.png'),
+    '/polska_mapa_szara.png': require('../assets/polska_mapa_szara.png'),
+    '/polska_mapa_rzeki.png': require('../assets/polska_mapa_rzeki.png'),
+
+    'assets/polska_mapa_szara_dark.png': require('../assets/polska_mapa_szara_dark.png'),
+    'assets/polska_mapa_rzeki_dark.png': require('../assets/polska_mapa_rzeki_dark.png'),
+    '/polska_mapa_szara_dark.png': require('../assets/polska_mapa_szara_dark.png'),
+    '/polska_mapa_rzeki_dark.png': require('../assets/polska_mapa_rzeki_dark.png'),
+
+    'assets/polska_mapa_szara_cream.png': require('../assets/polska_mapa_szara_cream.png'),
+    'assets/polska_mapa_rzeki_cream.png': require('../assets/polska_mapa_rzeki_cream.png'),
+    '/polska_mapa_szara_cream.png': require('../assets/polska_mapa_szara_cream.png'),
+    '/polska_mapa_rzeki_cream.png': require('../assets/polska_mapa_rzeki_cream.png'),
+};
+
+function resolveMapImage(themeManager: Map<string, string> | undefined, dataType: DataType): ImageSourcePropType {
+    const key = dataType === 'meteo' || dataType === 'synop'
+        ? themeManager?.get('theme-map-image-synop')
+        : themeManager?.get('theme-map-image-hydro');
+    const fallback = dataType === 'meteo' || dataType === 'synop' ? MAP_IMAGE_GRAY : MAP_IMAGE_RIVERS;
+    if (!key) return fallback;
+    return MAP_IMAGES[key] ?? fallback;
+}
 
 export const GEO_BOUNDS = {
     minLat: 48.9,
@@ -989,14 +1018,21 @@ function MapCanvas({ source, width, height, aspect = 1, layers, markers }: {
     );
 }
 
-export function DataTypeMenu({ dataType, synopCount, meteoCount, hydroCount, onChange, translateKey }: {
+export function DataTypeMenu({ dataType, synopCount, meteoCount, hydroCount, onChange, translateKey, themeManager }: {
     dataType: DataType;
     synopCount: number;
     meteoCount: number;
     hydroCount: number;
     onChange: (type: DataType) => void;
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 }) {
+    const bgSecondary = themeManager?.get('theme-bg-secondary') ?? '#f8f9fa';
+    const borderPrimary = themeManager?.get('theme-border-primary') ?? '#e0e0e0';
+    const textPrimary = themeManager?.get('theme-text-primary') ?? '#333333';
+    const bgPressed = themeManager?.get('theme-bg-pressed') ?? '#e0e0e0';
+    const textInactive = themeManager?.get('theme-text-muted') ?? '#424242';
+
     const items: Array<{ type: DataType; color: string; label: string | undefined; count: number }> = [
         { type: 'synop', color: '#1a237e', label: translateKey.get("map-data-type-menu-synoptic-type"), count: synopCount },
         { type: 'meteo', color: '#2e7d32', label: translateKey.get("map-data-type-menu-meteo-type"), count: meteoCount },
@@ -1004,8 +1040,8 @@ export function DataTypeMenu({ dataType, synopCount, meteoCount, hydroCount, onC
     ];
 
     return (
-        <View style={styles.menu}>
-            <Text style={styles.menuTitle}>{translateKey.get("map-data-type-menu-data-type")}</Text>
+        <View style={[styles.menu, { backgroundColor: bgSecondary, borderTopColor: borderPrimary }]}>
+            <Text style={[styles.menuTitle, { color: textPrimary }]}>{translateKey.get("map-data-type-menu-data-type")}</Text>
             <View style={styles.menuRow}>
                 {items.map((item) => {
                     const active = dataType === item.type;
@@ -1015,13 +1051,13 @@ export function DataTypeMenu({ dataType, synopCount, meteoCount, hydroCount, onC
                             onPress={() => onChange(item.type)}
                             style={[
                                 styles.menuButton,
-                                { backgroundColor: active ? item.color : '#e0e0e0' },
+                                { backgroundColor: active ? item.color : bgPressed },
                                 active && styles.menuButtonActive,
                             ]}
                         >
                             <Text
                                 numberOfLines={2}
-                                style={[styles.menuButtonText, { color: active ? '#ffffff' : '#424242', fontWeight: active ? 'bold' : 'normal' }]}
+                                style={[styles.menuButtonText, { color: active ? '#ffffff' : textInactive, fontWeight: active ? 'bold' : 'normal' }]}
                             >
                                 {item.label} ({item.count})
                             </Text>
@@ -1038,11 +1074,21 @@ interface CityScanProps {
     stationData: StationData[];
     onSelectStation: (station: StationData) => void;
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 }
 
-export function CityScan({ dataType, stationData, onSelectStation, translateKey }: CityScanProps) {
+export function CityScan({ dataType, stationData, onSelectStation, translateKey, themeManager }: CityScanProps) {
     const [query, setQuery] = useState('');
     const [focused, setFocused] = useState(false);
+
+    const bgSecondary = themeManager?.get('theme-map-bg-secondary') ?? '#f8f9fa';
+    const borderPrimary = themeManager?.get('theme-border-primary') ?? '#e0e0e0';
+    const borderStrong = themeManager?.get('theme-border-strong') ?? '#c0c0c0';
+    const bgPrimary = themeManager?.get('theme-bg-primary') ?? '#ffffff';
+    const textPrimary = themeManager?.get('theme-text-primary') ?? '#222222';
+    const textSecondary = themeManager?.get('theme-text-secondary') ?? '#888888';
+    const mapCard = themeManager?.get('theme-map-card') ?? '#ffffff';
+    const bgPressed = themeManager?.get('theme-bg-pressed') ?? '#eef3ff';
 
     const filterStation = useMemo<StationData[]>(() => {
         const prefix = query.toLocaleUpperCase();
@@ -1074,22 +1120,22 @@ export function CityScan({ dataType, stationData, onSelectStation, translateKey 
     return (
         <View style={styles.search} pointerEvents="box-none">
             <TextInput
-                style={styles.searchInput}
+                style={[styles.searchInput, { backgroundColor: bgPrimary, color: textPrimary, borderColor: borderStrong }]}
                 value={query}
                 onChangeText={setQuery}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
                 placeholder={translateKey.get("search-station-placeholder")}
-                placeholderTextColor="#888888"
+                placeholderTextColor={textSecondary}
                 accessibilityLabel={translateKey.get("search-station-placeholder")}
                 returnKeyType="search"
                 autoCorrect={false}
                 clearButtonMode="while-editing"
             />
             {focused && query.trim() !== '' && (
-                <View style={styles.searchList}>
+                <View style={[styles.searchList, { backgroundColor: mapCard, borderColor: borderPrimary }]}>
                     {filterStation.length === 0 ? (
-                        <Text style={styles.searchEmpty}>{translateKey.get("search-empty")}</Text>
+                        <Text style={[styles.searchEmpty, { color: textSecondary }]}>{translateKey.get("search-empty")}</Text>
                     ) : (
                         <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
                             {filterStation.map((s, i) => {
@@ -1100,11 +1146,12 @@ export function CityScan({ dataType, stationData, onSelectStation, translateKey 
                                         onPress={() => handlePick(s, name)}
                                         style={({ pressed }) => [
                                             styles.searchItem,
+                                            { borderBottomColor: borderPrimary },
                                             i === filterStation.length - 1 && { borderBottomWidth: 0 },
-                                            pressed && { backgroundColor: '#eef3ff' },
+                                            pressed && { backgroundColor: bgPressed },
                                         ]}
                                     >
-                                        <Text style={styles.searchItemText}>{name}</Text>
+                                        <Text style={[styles.searchItemText, { color: textPrimary }]}>{name}</Text>
                                     </Pressable>
                                 );
                             })}
@@ -1116,7 +1163,7 @@ export function CityScan({ dataType, stationData, onSelectStation, translateKey 
     );
 }
 
-export function ModalMap({ imageUrl, geo, aspect = 1, stations, dataType, geometry, onClose, overlay, translateKey }: {
+export function ModalMap({ imageUrl, geo, aspect = 1, stations, dataType, geometry, onClose, overlay, translateKey, themeManager }: {
     imageUrl: string | number;
     geo: GeoRect;
     aspect?: number;
@@ -1126,10 +1173,13 @@ export function ModalMap({ imageUrl, geo, aspect = 1, stations, dataType, geomet
     onClose: () => void;
     overlay?: ReactNode;
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 }) {
     const H = MAP_HEIGHT;
     const W = MAP_HEIGHT * aspect;
     const [box, setBox] = useState({ w: 0, h: 0 });
+
+    const mapCard = themeManager?.get('theme-map-card') ?? '#ffffff';
 
     const availW = Math.max(0, box.w - MODAL_FIT_PADDING[0] * 2);
     const availH = Math.max(0, box.h - MODAL_FIT_PADDING[1] * 2);
@@ -1200,27 +1250,36 @@ interface MainMapProps {
     alertLevels: AlertLevelMap;
     onSelectProvince: (rawName: string) => void;
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 }
 
-export function MainMap({ dataType, loading, isModalOpen, geoData, displayedSynop, displayedMeteo, displayedHydro, powiatGeoData, alertLevels, onSelectProvince, translateKey }: MainMapProps) {
+export function MainMap({ dataType, loading, isModalOpen, geoData, displayedSynop, displayedMeteo, displayedHydro, powiatGeoData, alertLevels, onSelectProvince, translateKey, themeManager }: MainMapProps) {
     const mapRef = useRef<MapHandle | null>(null);
     const [box, setBox] = useState({ w: 0, h: 0 });
 
     useMapFit(mapRef, loading);
 
+    const mapBg = themeManager?.get('theme-bg-primary') ?? '#ffffff';
+    const mapFrame = themeManager?.get('theme-bg-primary') ?? '#ffffff';
+    const mapDim = themeManager?.get('theme-map-dim') ?? 'rgba(0,0,0,0.35)';
+    const mapCard = themeManager?.get('theme-map-card') ?? '#ffffff';
+    const mapTitleSynop = themeManager?.get('theme-map-title-synop') ?? '#1a237e';
+    const mapTitleMeteo = themeManager?.get('theme-map-title-meteo') ?? '#2e7d32';
+    const mapImage = resolveMapImage(themeManager, dataType);
+
     const side = Math.max(0, Math.min(box.w, box.h) - PAGE_GAP * 2);
 
     return (
         <View
-            style={styles.mainBox}
+            style={[styles.mainBox, { backgroundColor: mapBg }]}
             onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
         >
             {side > 0 && (
-                <View style={[styles.mainFrame, { width: side, height: side }]}>
+                <View style={[styles.mainFrame, { width: side, height: side, backgroundColor: mapFrame }]}>
                     <ZoomableView ref={mapRef} width={side} height={side} maxScale={8}>
                         {(invScale) => (
                             <MapCanvas
-                                source={dataType === 'meteo' || dataType === 'synop' ? MAP_IMAGE_GRAY : MAP_IMAGE_RIVERS}
+                                source={mapImage}
                                 width={side}
                                 height={side}
                                 layers={
@@ -1256,11 +1315,11 @@ export function MainMap({ dataType, loading, isModalOpen, geoData, displayedSyno
                         )}
                     </ZoomableView>
 
-                    {isModalOpen && <View style={styles.dim} pointerEvents="none" />}
+                    {isModalOpen && <View style={[styles.dim, { backgroundColor: mapDim }]} pointerEvents="none" />}
 
                     {loading && (
-                        <View style={styles.loadingChip} pointerEvents="none">
-                            <Text style={[styles.loadingText, { color: dataType === 'synop' ? '#1a237e' : '#2e7d32' }]}>
+                        <View style={[styles.loadingChip, { backgroundColor: mapCard }]} pointerEvents="none">
+                            <Text style={[styles.loadingText, { color: dataType === 'synop' ? mapTitleSynop : mapTitleMeteo }]}>
                                 {translateKey.get("map-loading-stations")}
                                 ({dataType === 'synop' ? 'Synop' : dataType === 'meteo' ? 'Meteo' : 'Hydro'})...
                             </Text>
@@ -1289,6 +1348,7 @@ interface ProvinceModalProps {
     onSelectPowiat: (code: string | null) => void;
     onClose: () => void;
     translateKey: Map<string, string>;
+    themeManager: Map<string, string>;
 }
 
 export function ProvinceModal({
@@ -1307,14 +1367,20 @@ export function ProvinceModal({
     powiatStations,
     onSelectPowiat,
     onClose,
-    translateKey
+    translateKey,
+    themeManager
 }: ProvinceModalProps) {
+    const mapCard = themeManager?.get('theme-map-card') ?? '#ffffff';
+    const mapTitleSynop = themeManager?.get('theme-map-title-synop') ?? '#1a237e';
+    const mapTitleMeteo = themeManager?.get('theme-map-title-meteo') ?? '#2e7d32';
+    const overlay = themeManager?.get('theme-bg-overlay') ?? 'rgba(0,0,0,0.45)';
+
     return (
-        <Pressable onPress={onClose} style={styles.modalBackdrop}>
+        <Pressable onPress={onClose} style={[styles.modalBackdrop, { backgroundColor: overlay }]}>
             <SafeAreaView style={styles.modalSafe} pointerEvents="box-none">
-                <Pressable onPress={() => {}} style={styles.modalCard}>
+                <Pressable onPress={() => {}} style={[styles.modalCard, { backgroundColor: mapCard }]}>
                     <View style={styles.modalHeader}>
-                        <Text style={[styles.modalTitle, { color: dataType === 'synop' ? '#1a237e' : '#2e7d32' }]} numberOfLines={2}>
+                        <Text style={[styles.modalTitle, { color: dataType === 'synop' ? mapTitleSynop : mapTitleMeteo }]} numberOfLines={2}>
                             {modalTitle}
                         </Text>
                         <Pressable
@@ -1342,6 +1408,7 @@ export function ProvinceModal({
                             geometry={powiatGeometry}
                             onClose={() => onSelectPowiat(null)}
                             translateKey={translateKey}
+                            themeManager={themeManager}
                         />
                     ) : provinceInfo ? (
                         <ModalMap
@@ -1362,9 +1429,10 @@ export function ProvinceModal({
                                 </>
                             }
                             translateKey={translateKey}
+                            themeManager={themeManager}
                         />
                     ) : (
-                        <Text style={{ color: '#1a237e' }}>Brak mapy powiatów dla tego województwa.</Text>
+                        <Text style={{ color: mapTitleSynop }}>Brak mapy powiatów dla tego województwa.</Text>
                     )}
                 </Pressable>
             </SafeAreaView>
@@ -1375,10 +1443,13 @@ export function ProvinceModal({
 type MapProps = {
     translateKey: Map<string, string>;
     meteoCollector: MeteoAllertDataProps[];
+    themeManager: Map<string, string>;
 }
 
-export default function MapView({ translateKey, meteoCollector }: MapProps) {
+export default function MapView({ translateKey, meteoCollector, themeManager }: MapProps) {
     const [dataType, setDataType] = useState<DataType>('synop');
+
+    const bgPrimary = themeManager?.get('theme-bg-primary') ?? '#ffffff';
 
     const { synopStations, meteoStations, hydroStations, loading } = useStations(dataType);
     const { geoData, powiatGeoData, gminaGeoData } = useGeoData();
@@ -1392,7 +1463,7 @@ export default function MapView({ translateKey, meteoCollector }: MapProps) {
     const modal = useProvinceModal({ dataType, geoData, powiatGeoData, gminaGeoData, allStations, activeStations });
 
     return (
-        <SafeAreaView style={styles.root}>
+        <SafeAreaView style={[styles.root, { backgroundColor: bgPrimary }]}>
             <View style={styles.rootInner}>
                 <View style={styles.mapArea}>
                     <MainMap
@@ -1407,6 +1478,7 @@ export default function MapView({ translateKey, meteoCollector }: MapProps) {
                         alertLevels={alertLevels}
                         onSelectProvince={modal.handleSelectProvince}
                         translateKey={translateKey}
+                        themeManager={themeManager}
                     />
                 </View>
                 <DataTypeMenu
@@ -1416,6 +1488,7 @@ export default function MapView({ translateKey, meteoCollector }: MapProps) {
                     hydroCount={hydroStations.length}
                     onChange={setDataType}
                     translateKey={translateKey}
+                    themeManager={themeManager}
                 />
 
                 {modal.isModalOpen && modal.selectedProvince && (
@@ -1436,6 +1509,7 @@ export default function MapView({ translateKey, meteoCollector }: MapProps) {
                         onSelectPowiat={modal.setSelectedPowiat}
                         onClose={modal.closeModal}
                         translateKey={translateKey}
+                        themeManager={themeManager}
                     />
                 )}
                 <CityScan
@@ -1443,6 +1517,7 @@ export default function MapView({ translateKey, meteoCollector }: MapProps) {
                     stationData={allStations}
                     onSelectStation={modal.openStation}
                     translateKey={translateKey}
+                    themeManager={themeManager}
                 />
             </View>
         </SafeAreaView>
@@ -1452,7 +1527,6 @@ export default function MapView({ translateKey, meteoCollector }: MapProps) {
 const styles = StyleSheet.create({
     root: {
         flex: 1,
-        backgroundColor: '#ffffff',
     },
     rootInner: {
         flex: 1,
@@ -1469,13 +1543,11 @@ const styles = StyleSheet.create({
         paddingTop: 56,
     },
     mainFrame: {
-        backgroundColor: '#ffffff',
         borderRadius: 8,
         overflow: 'hidden',
     },
     dim: {
         ...StyleSheet.absoluteFill,
-        backgroundColor: 'rgba(0,0,0,0.35)',
     },
     loadingChip: {
         position: 'absolute',
@@ -1484,7 +1556,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         paddingVertical: 6,
         borderRadius: 16,
-        backgroundColor: 'rgba(255,255,255,0.92)',
         elevation: 3,
     },
     loadingText: {
@@ -1496,14 +1567,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         paddingTop: 8,
         paddingBottom: 12,
-        backgroundColor: '#f8f9fa',
         borderTopWidth: 1,
-        borderTopColor: '#e0e0e0',
     },
     menuTitle: {
         fontWeight: '600',
         fontSize: 12,
-        color: '#333333',
         textAlign: 'center',
         marginBottom: 6,
     },
@@ -1530,30 +1598,25 @@ const styles = StyleSheet.create({
         fontSize: 12,
         textAlign: 'center',
     },
-      search: {
+    search: {
         position: 'absolute',
         top: 8,
         left: PAGE_GAP,
         right: PAGE_GAP,
         zIndex: 1200,
         elevation: 8,
-  },
+    },
     searchInput: {
         paddingVertical: 10,
         paddingHorizontal: 12,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#c0c0c0',
-        backgroundColor: '#ffffff',
-        color: '#222222',
         fontSize: 14,
     },
     searchList: {
         marginTop: 6,
         maxHeight: 260,
-        backgroundColor: '#ffffff',
         borderWidth: 1,
-        borderColor: '#e0e0e0',
         borderRadius: 8,
         elevation: 6,
         shadowColor: '#000',
@@ -1565,21 +1628,17 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         paddingHorizontal: 12,
         fontSize: 13,
-        color: '#888888',
     },
     searchItem: {
         paddingVertical: 10,
         paddingHorizontal: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#f0f0f0',
     },
     searchItemText: {
         fontSize: 14,
-        color: '#222222',
     },
     modalBackdrop: {
         ...StyleSheet.absoluteFill,
-        backgroundColor: 'rgba(0,0,0,0.45)',
         zIndex: 2000,
         elevation: 8,
     },
@@ -1595,7 +1654,6 @@ const styles = StyleSheet.create({
         paddingTop: 10,
         paddingBottom: 8,
         borderRadius: 14,
-        backgroundColor: 'rgba(255,255,255,0.97)',
     },
     modalHeader: {
         flexDirection: 'row',
