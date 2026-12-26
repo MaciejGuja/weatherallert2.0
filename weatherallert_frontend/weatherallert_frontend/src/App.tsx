@@ -45,7 +45,7 @@ export default function App() {
         return () => { canceled = true; clearInterval(timer); };
     }, []);
     return (
-        <div style={{ position: 'relative', width: '100vw', height: '100vh' }}>
+        <div style={{ position: 'relative', width: '100%', height: '100vh' }}>
             {!isLogin && <LoginView isLoginProps={isLogin} onLoginChange={setIsLogin} translateKey={translateKey} onLoginSet={setLoginInUse}/>}
             {isLogin && (
             <>      

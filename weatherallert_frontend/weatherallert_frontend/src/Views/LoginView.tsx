@@ -74,7 +74,7 @@ export function LoginView({isLoginProps,onLoginChange,translateKey,onLoginSet}:L
             justifyContent: 'center', 
             alignItems: 'center', 
             height: '100vh',
-            width: '100vw',
+            width: '100%',
             position: 'relative',
             overflow: 'hidden'
         }}>
